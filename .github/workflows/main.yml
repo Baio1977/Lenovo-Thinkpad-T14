@@ -15,7 +15,7 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v6.0.1
+      uses: actions/checkout@v7.0.1
 
     - name: Set up environment
       run: |
@@ -115,13 +115,13 @@ jobs:
         zip -r EFI.zip EFI
 
     - name: Upload EFI artifact
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: Lenovo T14 1°Gen-EFI
         path: EFI.zip
     
     - name: Upload build
-      uses: svenstaro/upload-release-action@2.11.3
+      uses: svenstaro/upload-release-action@2.11.5
       if: github.event_name != 'pull_request'
       with:
          repo_token: ${{ secrets.GITHUB_TOKEN }}

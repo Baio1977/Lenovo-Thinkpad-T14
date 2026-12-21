@@ -3,49 +3,49 @@
 <plist version="1.0">
 <dict>
 	<key>BuildMachineOSBuild</key>
-	<string>23E224</string>
+	<string>24H241</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleExecutable</key>
-	<string>YogaSMC</string>
+	<string>ReYogaSMC</string>
 	<key>CFBundleIdentifier</key>
-	<string>org.zhen.YogaSMC</string>
+	<string>org.reyoga.ReYogaSMC</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>YogaSMC</string>
+	<string>ReYogaSMC</string>
 	<key>CFBundlePackageType</key>
 	<string>KEXT</string>
 	<key>CFBundleShortVersionString</key>
-	<string>2.0.0</string>
+	<string>2.2.2</string>
 	<key>CFBundleSupportedPlatforms</key>
 	<array>
 		<string>MacOSX</string>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>2.0.0</string>
+	<string>2.2.2</string>
 	<key>DTCompiler</key>
 	<string>com.apple.compilers.llvm.clang.1_0</string>
 	<key>DTPlatformBuild</key>
-	<string></string>
+	<string>24F74</string>
 	<key>DTPlatformName</key>
 	<string>macosx</string>
 	<key>DTPlatformVersion</key>
-	<string>14.0</string>
+	<string>15.5</string>
 	<key>DTSDKBuild</key>
-	<string>23A334</string>
+	<string>24F74</string>
 	<key>DTSDKName</key>
-	<string>macosx14.0</string>
+	<string>macosx15.5</string>
 	<key>DTXcode</key>
-	<string>1501</string>
+	<string>1640</string>
 	<key>DTXcodeBuild</key>
-	<string>15A507</string>
+	<string>16F6</string>
 	<key>IOKitPersonalities</key>
 	<dict>
 		<key>DYSMC</key>
 		<dict>
 			<key>CFBundleIdentifier</key>
-			<string>org.zhen.YogaSMC</string>
+			<string>org.reyoga.ReYogaSMC</string>
 			<key>IOClass</key>
 			<string>DYSMC</string>
 			<key>IOProbeScore</key>
@@ -85,7 +85,7 @@
 		<key>DYVPC</key>
 		<dict>
 			<key>CFBundleIdentifier</key>
-			<string>org.zhen.YogaSMC</string>
+			<string>org.reyoga.ReYogaSMC</string>
 			<key>IOClass</key>
 			<string>DYVPC</string>
 			<key>IONameMatch</key>
@@ -95,12 +95,12 @@
 			<key>IOProviderClass</key>
 			<string>IOACPIPlatformDevice</string>
 			<key>IOUserClientClass</key>
-			<string>YogaSMCUserClient</string>
+			<string>ReYogaSMCUserClient</string>
 		</dict>
 		<key>IdeaSMC</key>
 		<dict>
 			<key>CFBundleIdentifier</key>
-			<string>org.zhen.YogaSMC</string>
+			<string>org.reyoga.ReYogaSMC</string>
 			<key>IOClass</key>
 			<string>IdeaSMC</string>
 			<key>IOProbeScore</key>
@@ -140,7 +140,7 @@
 		<key>IdeaVPC</key>
 		<dict>
 			<key>CFBundleIdentifier</key>
-			<string>org.zhen.YogaSMC</string>
+			<string>org.reyoga.ReYogaSMC</string>
 			<key>IOClass</key>
 			<string>IdeaVPC</string>
 			<key>IONameMatch</key>
@@ -150,12 +150,68 @@
 			<key>IOProviderClass</key>
 			<string>IOACPIPlatformDevice</string>
 			<key>IOUserClientClass</key>
-			<string>YogaSMCUserClient</string>
+			<string>ReYogaSMCUserClient</string>
+		</dict>
+		<key>ReYogaHIDD</key>
+		<dict>
+			<key>CFBundleIdentifier</key>
+			<string>org.reyoga.ReYogaSMC</string>
+			<key>IOClass</key>
+			<string>ReYogaHIDD</string>
+			<key>IOProbeScore</key>
+			<integer>200</integer>
+			<key>IOPropertyMatch</key>
+			<array>
+				<dict>
+					<key>name</key>
+					<string>INT33D5</string>
+				</dict>
+				<dict>
+					<key>name</key>
+					<string>INTC1051</string>
+				</dict>
+				<dict>
+					<key>name</key>
+					<string>INTC1054</string>
+				</dict>
+			</array>
+			<key>IOProviderClass</key>
+			<string>IOACPIPlatformDevice</string>
+			<key>IOUserClientClass</key>
+			<string>ReYogaSMCUserClient</string>
+		</dict>
+		<key>ReYogaVPC</key>
+		<dict>
+			<key>CFBundleIdentifier</key>
+			<string>org.reyoga.ReYogaSMC</string>
+			<key>IOClass</key>
+			<string>ReYogaVPC</string>
+			<key>IONameMatch</key>
+			<string>VPC0000</string>
+			<key>IOProbeScore</key>
+			<integer>200</integer>
+			<key>IOProviderClass</key>
+			<string>IOACPIPlatformDevice</string>
+			<key>IOUserClientClass</key>
+			<string>ReYogaSMCUserClient</string>
+		</dict>
+		<key>ReYogaWMI</key>
+		<dict>
+			<key>CFBundleIdentifier</key>
+			<string>org.reyoga.ReYogaSMC</string>
+			<key>IOClass</key>
+			<string>ReYogaWMI</string>
+			<key>IONameMatch</key>
+			<string>PNP0C14</string>
+			<key>IOProbeScore</key>
+			<integer>100</integer>
+			<key>IOProviderClass</key>
+			<string>IOACPIPlatformDevice</string>
 		</dict>
 		<key>ThinkSMC</key>
 		<dict>
 			<key>CFBundleIdentifier</key>
-			<string>org.zhen.YogaSMC</string>
+			<string>org.reyoga.ReYogaSMC</string>
 			<key>IOClass</key>
 			<string>ThinkSMC</string>
 			<key>IOProbeScore</key>
@@ -195,7 +251,7 @@
 		<key>ThinkVPC</key>
 		<dict>
 			<key>CFBundleIdentifier</key>
-			<string>org.zhen.YogaSMC</string>
+			<string>org.reyoga.ReYogaSMC</string>
 			<key>IOClass</key>
 			<string>ThinkVPC</string>
 			<key>IOProbeScore</key>
@@ -214,69 +270,13 @@
 			<key>IOProviderClass</key>
 			<string>IOACPIPlatformDevice</string>
 			<key>IOUserClientClass</key>
-			<string>YogaSMCUserClient</string>
-		</dict>
-		<key>YogaHIDD</key>
-		<dict>
-			<key>CFBundleIdentifier</key>
-			<string>org.zhen.YogaSMC</string>
-			<key>IOClass</key>
-			<string>YogaHIDD</string>
-			<key>IOProbeScore</key>
-			<integer>200</integer>
-			<key>IOPropertyMatch</key>
-			<array>
-				<dict>
-					<key>name</key>
-					<string>INT33D5</string>
-				</dict>
-				<dict>
-					<key>name</key>
-					<string>INTC1051</string>
-				</dict>
-				<dict>
-					<key>name</key>
-					<string>INTC1054</string>
-				</dict>
-			</array>
-			<key>IOProviderClass</key>
-			<string>IOACPIPlatformDevice</string>
-			<key>IOUserClientClass</key>
-			<string>YogaSMCUserClient</string>
-		</dict>
-		<key>YogaVPC</key>
-		<dict>
-			<key>CFBundleIdentifier</key>
-			<string>org.zhen.YogaSMC</string>
-			<key>IOClass</key>
-			<string>YogaVPC</string>
-			<key>IONameMatch</key>
-			<string>VPC0000</string>
-			<key>IOProbeScore</key>
-			<integer>200</integer>
-			<key>IOProviderClass</key>
-			<string>IOACPIPlatformDevice</string>
-			<key>IOUserClientClass</key>
-			<string>YogaSMCUserClient</string>
-		</dict>
-		<key>YogaWMI</key>
-		<dict>
-			<key>CFBundleIdentifier</key>
-			<string>org.zhen.YogaSMC</string>
-			<key>IOClass</key>
-			<string>YogaWMI</string>
-			<key>IONameMatch</key>
-			<string>PNP0C14</string>
-			<key>IOProbeScore</key>
-			<integer>100</integer>
-			<key>IOProviderClass</key>
-			<string>IOACPIPlatformDevice</string>
+			<string>ReYogaSMCUserClient</string>
 		</dict>
 	</dict>
 	<key>LSMinimumSystemVersion</key>
-	<string>10.14.4</string>
+	<string>11.0</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>Copyright © 2020 Zhen. All rights reserved.</string>
+	<string>Copyright © 2026 hoaug-tran. Forked from YogaSMC (Zhen). All rights reserved.</string>
 	<key>OSBundleLibraries</key>
 	<dict>
 		<key>as.vit9696.Lilu</key>

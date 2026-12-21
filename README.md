@@ -92,11 +92,11 @@
 ![Lenovo](./Screenshot/3.png)
 ![Lenovo](./Screenshot/4.png)
 
-## YogaSMC Panel
+## ReYogaSMC Panel
 
-![Lenovo](./Screenshot/7.png)
 ![Lenovo](./Screenshot/5.png)
 ![Lenovo](./Screenshot/6.png) 
+![Lenovo](./Screenshot/7.png)
 
 ## Credits
 

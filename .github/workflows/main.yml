@@ -2,7 +2,7 @@ name: Update Artifacts and Release
 
 on:
   push:
-    branches: 
+    branches:
       - main  # Change this to your default branch
   workflow_dispatch:
 
@@ -20,18 +20,21 @@ jobs:
     - name: Set up environment
       run: |
         sudo apt-get update
-        sudo apt-get install -y unzip curl zip
+        sudo apt-get install -y unzip curl zip jq
 
     - name: Fetch latest OpenCore release
       id: fetch_release
       run: |
         echo "Fetching the latest release version from GitHub..."
-        DOWNLOAD_URL=$(curl -s https://api.github.com/repos/acidanthera/OpenCorePkg/releases/latest | grep "browser_download_url.*zip" | grep "RELEASE" | cut -d '"' -f 4)
+        RELEASE_JSON=$(curl -s https://api.github.com/repos/acidanthera/OpenCorePkg/releases/latest)
+        DOWNLOAD_URL=$(echo "$RELEASE_JSON" | jq -r '.assets[] | select(.name | test("RELEASE.*\\.zip$")) | .browser_download_url')
+        OC_VERSION=$(echo "$RELEASE_JSON" | jq -r '.tag_name')
         echo "DOWNLOAD_URL=$DOWNLOAD_URL" >> $GITHUB_ENV
+        echo "OC_VERSION=$OC_VERSION" >> $GITHUB_ENV
 
     - name: Download OpenCore
       run: |
-        echo "Downloading the latest version of OpenCore from $DOWNLOAD_URL..."
+        echo "Downloading OpenCore $OC_VERSION from $DOWNLOAD_URL..."
         curl -L -o "OpenCore-Release.zip" "$DOWNLOAD_URL"
 
     - name: Unzip the downloaded file
@@ -51,7 +54,7 @@ jobs:
 
     - name: Copy Kexts to EFI/OC/Kexts
       run: |
-        KEXT_SOURCE="./OC/Kexts"  # Adjust this as necessary
+        KEXT_SOURCE="./OC/Kexts"
         KEXT_TARGET="./EFI/OC/Kexts"
         mkdir -p "$KEXT_TARGET"
         if [ -d "$KEXT_SOURCE" ]; then
@@ -86,7 +89,7 @@ jobs:
             rm -f "$file"
           fi
         done
-        cd -  # Return to the previous directory
+        cd -
 
     - name: Copy HfsPlus.efi to EFI/OC/Drivers
       run: |
@@ -125,10 +128,10 @@ jobs:
       if: github.event_name != 'pull_request'
       with:
          repo_token: ${{ secrets.GITHUB_TOKEN }}
-         file: ./EFI.zip  # Make sure the file path matches
-         tag: ${{ github.ref }}
-         make_latest: false
-         release_name: EFI Lenovo ThinkPad T14 1°Gen
+         file: ./EFI.zip
+         tag: v${{ env.OC_VERSION }}
+         make_latest: true
+         release_name: EFI Lenovo ThinkPad T14 1°Gen - OC ${{ env.OC_VERSION }}
          body: ${{ github.event_name != 'release' && github.event.head_commit.message || '' }}
          file_glob: true
-         overwrite: false
+         overwrite: true

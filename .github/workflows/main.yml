@@ -2,15 +2,23 @@ name: Update Artifacts and Release
 
 on:
   push:
-    branches: 
-      - main  # Change this to your default branch
+    branches:
+      - main
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+      - 'docs/**'
   workflow_dispatch:
 
 permissions:
-  contents: write  # Grant write permissions for uploading releases
+  contents: write
+
+env:
+  ARTIFACT_NAME: Lenovo-T14-Gen1-EFI
+  KEEP_DRIVERS: "AudioDxe.efi HfsPlus.efi OpenCanopy.efi OpenRuntime.efi ToggleSipEntry.efi ResetNvramEntry.efi"
 
 jobs:
-  download_opencore:
+  build_efi:
     runs-on: ubuntu-latest
 
     steps:
@@ -22,108 +30,51 @@ jobs:
     - name: Set up environment
       run: |
         sudo apt-get update
-        sudo apt-get install -y unzip curl zip jq
+        sudo apt-get install -y unzip zip
 
     - name: Fetch latest OpenCore release
-      id: fetch_release
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
-        echo "Fetching the latest release version from GitHub..."
         OC_VERSION=$(gh release view --repo acidanthera/OpenCorePkg --json tagName -q '.tagName')
         DOWNLOAD_URL=$(gh release view --repo acidanthera/OpenCorePkg --json assets -q '.assets[] | select(.name | test("RELEASE.*\\.zip$")) | .url')
         echo "DOWNLOAD_URL=$DOWNLOAD_URL" >> $GITHUB_ENV
         echo "OC_VERSION=$OC_VERSION" >> $GITHUB_ENV
 
-    - name: Download OpenCore
+    - name: Download and extract OpenCore
       run: |
-        echo "Downloading OpenCore $OC_VERSION from $DOWNLOAD_URL..."
         curl -L -o "OpenCore-Release.zip" "$DOWNLOAD_URL"
-
-    - name: Unzip the downloaded file
-      run: |
-        echo "Unzipping the archive..."
         unzip -q "OpenCore-Release.zip"
+        mv ./X64/EFI .
 
-    - name: Extract X64/EFI directory
+    - name: Copy custom OC files
       run: |
-        if [ -d "./X64/EFI" ]; then
-          echo "Extracting the X64/EFI folder..."
-          mv ./X64/EFI .
-        else
-          echo "Error: EFI folder not found in the unzipped content."
-          exit 1
-        fi
-
-    - name: Copy Kexts to EFI/OC/Kexts
-      run: |
-        KEXT_SOURCE="./OC/Kexts"  # Adjust this as necessary
-        KEXT_TARGET="./EFI/OC/Kexts"
-        mkdir -p "$KEXT_TARGET"
-        if [ -d "$KEXT_SOURCE" ]; then
-          echo "Copying kext files from $KEXT_SOURCE to $KEXT_TARGET..."
-          cp -R "$KEXT_SOURCE/"* "$KEXT_TARGET/"
-        else
-          echo "Error: Kext folder not found."
-          exit 1
-        fi
-    
-    - name: Copy Resources to EFI/OC
-      run: |
-        echo "Copying Resources to EFI/OC..."
+        mkdir -p ./EFI/OC/Kexts ./EFI/OC/ACPI
+        cp -R ./OC/Kexts/* ./EFI/OC/Kexts/
         cp -r ./OC/Resources ./EFI/OC/
-        
-    - name: Copy Config.plist to EFI/OC
-      run: |
-        echo "Copying Config.plist to EFI/OC..."
         cp ./OC/Config.plist ./EFI/OC/
+        cp ./OC/Drivers/HfsPlus.efi ./EFI/OC/Drivers/
+        cp ./OC/ACPI/*.aml ./EFI/OC/ACPI/
 
-    - name: Remove all files in EFI/OC/Tools
+    - name: Clean up Tools and unwanted Drivers
       run: |
-        echo "Removing all files in EFI/OC/Tools..."
         rm -rf ./EFI/OC/Tools/*
-        
-    - name: Remove unwanted drivers in EFI/OC/Drivers
-      run: |
-        echo "Removing files in EFI/OC/Drivers except for AudioDxe.efi, OpenCanopy.efi, OpenRuntime.efi, ToggleSipEntry.efi, ResetNvramEntry.efi..."
         cd ./EFI/OC/Drivers
         for file in *; do
-          if [[ "$file" != "AudioDxe.efi" && "$file" != "OpenCanopy.efi" && "$file" != "OpenRuntime.efi" && "$file" != "ToggleSipEntry.efi" && "$file" != "ResetNvramEntry.efi" ]]; then
+          if [[ ! " $KEEP_DRIVERS " =~ " $file " ]]; then
             rm -f "$file"
           fi
         done
-        cd -  # Return to the previous directory
-
-    - name: Copy HfsPlus.efi to EFI/OC/Drivers
-      run: |
-        echo "Copying HfsPlus.efi to EFI/OC/Drivers..."
-        cp ./OC/Drivers/HfsPlus.efi ./EFI/OC/Drivers/
-
-    - name: Copy SSDT-T14Gen1.aml to EFI/OC/ACPI
-      run: |
-        echo "Copying SSDT-T14Gen1.aml to EFI/OC/ACPI..."
-        cp ./OC/ACPI/SSDT-T14Gen1.aml ./EFI/OC/ACPI/
-
-    - name: Clean up
-      run: |
-        echo "Cleaning up..."
-        rm -rf "OpenCore-Release.zip"
-        rm -rf ./X64
-        rm -Rf Utilities
-        rm -Rf IA32
-        rm -Rf Docs
-        rm -Rf ./X64/EFI/OC/Resources
-        echo "OpenCore X64 EFI folder has been successfully extracted."
+        cd -
 
     - name: Zip the EFI directory
       run: |
-        echo "Zipping the EFI directory..."
         zip -r EFI.zip EFI
 
     - name: Upload EFI artifact
       uses: actions/upload-artifact@v7.0.2
       with:
-        name: Lenovo T14 1°Gen-EFI
+        name: ${{ env.ARTIFACT_NAME }}
         path: EFI.zip
 
     - name: Generate changelog from previous release
@@ -140,7 +91,7 @@ jobs:
           echo "$CHANGELOG"
           echo "EOF"
         } >> $GITHUB_ENV
-    
+
     - name: Upload build
       uses: svenstaro/upload-release-action@2.11.5
       if: github.event_name != 'pull_request'

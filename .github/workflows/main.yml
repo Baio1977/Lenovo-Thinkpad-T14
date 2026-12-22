@@ -28,7 +28,7 @@ jobs:
       id: fetch_release
       run: |
         echo "Fetching the latest release version from GitHub..."
-        RELEASE_JSON=$(curl -s https://github.com)
+        RELEASE_JSON=$(curl -s -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" https://github.com)
         DOWNLOAD_URL=$(echo "$RELEASE_JSON" | jq -r '.assets[] | select(.name | test("RELEASE.*\\.zip$")) | .browser_download_url')
         OC_VERSION=$(echo "$RELEASE_JSON" | jq -r '.tag_name')
         echo "DOWNLOAD_URL=$DOWNLOAD_URL" >> $GITHUB_ENV

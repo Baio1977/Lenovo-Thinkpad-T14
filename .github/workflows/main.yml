@@ -129,9 +129,9 @@ jobs:
       with:
          repo_token: ${{ secrets.GITHUB_TOKEN }}
          file: ./EFI.zip
-         tag: v${{ env.OC_VERSION }}
+         tag: ${{ env.OC_VERSION }}
          make_latest: true
-         release_name: EFI Lenovo ThinkPad T14 1°Gen - OC ${{ env.OC_VERSION }}
+         release_name: ${{ env.OC_VERSION }}
          body: ${{ github.event_name != 'release' && github.event.head_commit.message || '' }}
          file_glob: true
          overwrite: true

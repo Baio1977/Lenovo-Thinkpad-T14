@@ -2,7 +2,7 @@ name: Update Artifacts and Release
 
 on:
   push:
-    branches:
+    branches: 
       - main  # Change this to your default branch
   workflow_dispatch:
 
@@ -16,6 +16,8 @@ jobs:
     steps:
     - name: Checkout repository
       uses: actions/checkout@v7.0.1
+      with:
+        fetch-depth: 0
 
     - name: Set up environment
       run: |
@@ -26,7 +28,7 @@ jobs:
       id: fetch_release
       run: |
         echo "Fetching the latest release version from GitHub..."
-        RELEASE_JSON=$(curl -s https://api.github.com/repos/acidanthera/OpenCorePkg/releases/latest)
+        RELEASE_JSON=$(curl -s https://github.com)
         DOWNLOAD_URL=$(echo "$RELEASE_JSON" | jq -r '.assets[] | select(.name | test("RELEASE.*\\.zip$")) | .browser_download_url')
         OC_VERSION=$(echo "$RELEASE_JSON" | jq -r '.tag_name')
         echo "DOWNLOAD_URL=$DOWNLOAD_URL" >> $GITHUB_ENV
@@ -54,7 +56,7 @@ jobs:
 
     - name: Copy Kexts to EFI/OC/Kexts
       run: |
-        KEXT_SOURCE="./OC/Kexts"
+        KEXT_SOURCE="./OC/Kexts"  # Adjust this as necessary
         KEXT_TARGET="./EFI/OC/Kexts"
         mkdir -p "$KEXT_TARGET"
         if [ -d "$KEXT_SOURCE" ]; then
@@ -89,7 +91,7 @@ jobs:
             rm -f "$file"
           fi
         done
-        cd -
+        cd -  # Return to the previous directory
 
     - name: Copy HfsPlus.efi to EFI/OC/Drivers
       run: |
@@ -122,6 +124,21 @@ jobs:
       with:
         name: Lenovo T14 1°Gen-EFI
         path: EFI.zip
+
+    - name: Generate changelog from previous release
+      run: |
+        PREV_TAG=$(git tag --sort=-creatordate | grep -v "^${OC_VERSION}$" | head -n 1)
+        if [ -n "$PREV_TAG" ]; then
+          CHANGELOG=$(git log "${PREV_TAG}..HEAD" --pretty=format:"- %s (%h)" --no-merges)
+        else
+          CHANGELOG=$(git log -n 10 --pretty=format:"- %s (%h)" --no-merges)
+        fi
+        {
+          echo "CHANGELOG<<EOF"
+          echo "### Changes since ${PREV_TAG:-initial commit}"
+          echo "$CHANGELOG"
+          echo "EOF"
+        } >> $GITHUB_ENV
     
     - name: Upload build
       uses: svenstaro/upload-release-action@2.11.5
@@ -132,6 +149,6 @@ jobs:
          tag: ${{ env.OC_VERSION }}
          make_latest: true
          release_name: ${{ env.OC_VERSION }}
-         body: ${{ github.event_name != 'release' && github.event.head_commit.message || '' }}
+         body: ${{ env.CHANGELOG }}
          file_glob: true
          overwrite: true

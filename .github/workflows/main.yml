@@ -26,11 +26,12 @@ jobs:
 
     - name: Fetch latest OpenCore release
       id: fetch_release
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         echo "Fetching the latest release version from GitHub..."
-        RELEASE_JSON=$(curl -s -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" https://github.com)
-        DOWNLOAD_URL=$(echo "$RELEASE_JSON" | jq -r '.assets[] | select(.name | test("RELEASE.*\\.zip$")) | .browser_download_url')
-        OC_VERSION=$(echo "$RELEASE_JSON" | jq -r '.tag_name')
+        OC_VERSION=$(gh release view --repo acidanthera/OpenCorePkg --json tagName -q '.tagName')
+        DOWNLOAD_URL=$(gh release view --repo acidanthera/OpenCorePkg --json assets -q '.assets[] | select(.name | test("RELEASE.*\\.zip$")) | .url')
         echo "DOWNLOAD_URL=$DOWNLOAD_URL" >> $GITHUB_ENV
         echo "OC_VERSION=$OC_VERSION" >> $GITHUB_ENV
 
